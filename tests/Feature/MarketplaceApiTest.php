@@ -25,6 +25,7 @@ test('inscription avec rôle et profil auth', function (): void {
         'password' => 'secret1',
         'role' => 'seller',
         'city' => 'Paris',
+        'terms_accepted' => true,
     ])->assertCreated()
         ->assertJsonPath('user.role', 'seller')
         ->assertJsonStructure(['user', 'token', 'message']);

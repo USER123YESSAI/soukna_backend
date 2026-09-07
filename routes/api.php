@@ -50,6 +50,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
 Route::middleware(['auth:sanctum', 'not_suspended'])->group(function (): void {
     Route::get('auth/me', [AuthController::class, 'me']);
     Route::put('auth/profile', [AuthController::class, 'updateProfile']);
+    Route::post('auth/accept-terms', [AuthController::class, 'acceptTerms']);
 
    
     Route::get('products/{product}/is-favorite', [ProductController::class, 'isFavorite']);

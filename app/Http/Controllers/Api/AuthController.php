@@ -23,6 +23,11 @@ class AuthController extends Controller
             'role' => ['nullable', 'string', Rule::in(['buyer', 'seller'])],
             'city' => ['nullable', 'string', 'max:120'],
             'bio' => ['nullable', 'string', 'max:2000'],
+            'terms_accepted' => ['required', 'accepted'],
+            'terms_version' => ['nullable', 'string', 'max:32'],
+        ], [
+            'terms_accepted.accepted' => __('Vous devez accepter les Conditions d’utilisation et la Politique de confidentialité pour vous inscrire.'),
+            'terms_accepted.required' => __('Vous devez accepter les Conditions d’utilisation et la Politique de confidentialité pour vous inscrire.'),
         ]);
 
         $user = User::query()->create([
@@ -33,6 +38,9 @@ class AuthController extends Controller
             'role' => $data['role'] ?? 'buyer',
             'city' => $data['city'] ?? null,
             'bio' => $data['bio'] ?? null,
+            'terms_accepted' => true,
+            'terms_accepted_at' => now(),
+            'terms_version' => $data['terms_version'] ?? User::CURRENT_TERMS_VERSION,
         ]);
 
         $token = $user->createToken('api')->plainTextToken;
@@ -124,6 +132,24 @@ class AuthController extends Controller
         ]);
     }
 
+    public function acceptTerms(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'terms_version' => ['nullable', 'string', 'max:32'],
+        ]);
+
+        $user = $request->user();
+        $user->terms_accepted = true;
+        $user->terms_accepted_at = now();
+        $user->terms_version = $data['terms_version'] ?? User::CURRENT_TERMS_VERSION;
+        $user->save();
+
+        return response()->json([
+            'user' => $this->userPayload($user->fresh()),
+            'message' => __('Conditions d’utilisation acceptées avec succès.'),
+        ]);
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -140,6 +166,10 @@ class AuthController extends Controller
             'profile_image' => PublicStorage::url($user->profile_image),
             'rating' => $user->rating,
             'total_reviews' => $user->total_reviews,
+            'terms_accepted' => (bool) $user->terms_accepted,
+            'terms_accepted_at' => $user->terms_accepted_at?->toISOString(),
+            'terms_version' => $user->terms_version,
+            'requires_terms_acceptance' => ! $user->hasAcceptedCurrentTerms(),
         ];
     }
 }

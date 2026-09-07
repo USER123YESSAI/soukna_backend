@@ -20,17 +20,55 @@ test('user can register', function () {
         'password' => 'password123',
         'password_confirmation' => 'password123',
         'role' => 'buyer',
+        'terms_accepted' => true,
     ]);
 
     $response->assertStatus(201)
         ->assertJsonStructure([
-            'user' => ['id', 'name', 'email', 'role'],
+            'user' => ['id', 'name', 'email', 'role', 'terms_accepted', 'terms_version'],
             'token',
         ]);
 
     $this->assertDatabaseHas('users', [
         'email' => 'newuser@example.com',
+        'terms_accepted' => 1,
+        'terms_version' => '1.0',
     ]);
+});
+
+test('user cannot register without accepting terms', function () {
+    $response = $this->postJson('/api/auth/register', [
+        'name' => 'Test User',
+        'email' => 'noterms@example.com',
+        'password' => 'password123',
+        'password_confirmation' => 'password123',
+        'role' => 'buyer',
+        'terms_accepted' => false,
+    ]);
+
+    $response->assertStatus(422)
+        ->assertJsonValidationErrors(['terms_accepted']);
+});
+
+test('authenticated user can accept updated terms', function () {
+    $response = $this->actingAs($this->user)
+        ->postJson('/api/auth/accept-terms', [
+            'terms_version' => '1.0',
+        ]);
+
+    $response->assertStatus(200)
+        ->assertJson([
+            'message' => 'Conditions d’utilisation acceptées avec succès.',
+            'user' => [
+                'id' => $this->user->id,
+                'terms_accepted' => true,
+                'terms_version' => '1.0',
+            ],
+        ]);
+
+    $this->user->refresh();
+    expect($this->user->terms_accepted)->toBeTrue()
+        ->and($this->user->terms_version)->toBe('1.0');
 });
 
 test('user cannot register with invalid email', function () {
