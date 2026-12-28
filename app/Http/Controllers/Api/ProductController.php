@@ -19,7 +19,7 @@ class ProductController extends Controller
     {
         $query = Product::query()
             ->published()
-            ->with(['category:id,name,slug', 'seller:id,name,profile_image,rating']);
+            ->with(['category:id,name,slug', 'seller:id,name,profile_image,rating,city']);
 
         if ($request->filled('category_id')) {
             $query->where('category_id', $request->integer('category_id'));
@@ -27,6 +27,15 @@ class ProductController extends Controller
 
         if ($request->filled('seller_id')) {
             $query->where('user_id', $request->integer('seller_id'));
+        }
+
+        if ($request->filled('city')) {
+            $city = trim($request->string('city')->toString());
+            if ($city !== '') {
+                $query->whereHas('seller', function ($qBuilder) use ($city): void {
+                    $qBuilder->where('city', 'like', '%'.$city.'%');
+                });
+            }
         }
 
         if ($request->filled('min_price')) {
@@ -84,7 +93,7 @@ class ProductController extends Controller
 
         $items = Product::query()
             ->published()
-            ->with(['category:id,name,slug', 'seller:id,name,profile_image,rating'])
+            ->with(['category:id,name,slug', 'seller:id,name,profile_image,rating,city'])
             ->orderByDesc('sales_count')
             ->orderByDesc('id')
             ->limit($limit)
@@ -354,6 +363,7 @@ class ProductController extends Controller
             'seller' => $product->seller ? [
                 'id' => $product->seller->id,
                 'name' => $product->seller->name,
+                'city' => $product->seller->city,
             ] : null,
         ];
     }
