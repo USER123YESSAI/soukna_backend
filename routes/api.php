@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\ProductReportController;
 use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\SearchController;
 use App\Http\Controllers\Api\SellerController;
@@ -55,6 +56,7 @@ Route::middleware(['auth:sanctum', 'not_suspended'])->group(function (): void {
    
     Route::get('products/{product}/is-favorite', [ProductController::class, 'isFavorite']);
     Route::post('products/{product}/reviews', [ReviewController::class, 'store']);
+    Route::post('products/{product}/report', [ProductReportController::class, 'store']);
 
     Route::middleware('seller')->group(function (): void {
         Route::post('products', [ProductController::class, 'store']);
@@ -105,6 +107,9 @@ Route::middleware(['auth:sanctum', 'not_suspended', 'admin'])->prefix('admin')->
 
     Route::patch('products/{id}/status', [AdminProductController::class, 'updateStatus']);
     Route::delete('products/{id}/force', [AdminProductController::class, 'destroy']);
+
+    Route::get('reports', [ProductReportController::class, 'index']);
+    Route::patch('reports/{report}', [ProductReportController::class, 'update']);
 
     Route::get('coupons', [AdminCouponController::class, 'index']);
     Route::post('coupons', [AdminCouponController::class, 'store']);
