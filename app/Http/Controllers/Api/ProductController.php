@@ -37,6 +37,15 @@ class ProductController extends Controller
             $query->where('price', '<=', $request->input('max_price'));
         }
 
+        if ($request->filled('condition')) {
+            $condition = $request->string('condition')->toString();
+            if ($condition === 'second_hand' || $condition === 'occasion') {
+                $query->whereIn('condition', ['like_new', 'good', 'used']);
+            } elseif (in_array($condition, ['new', 'like_new', 'good', 'used'], true)) {
+                $query->where('condition', $condition);
+            }
+        }
+
         $search = $request->input('search', $request->input('q'));
         if (is_string($search) && trim($search) !== '') {
             $term = '%'.trim($search).'%';
@@ -125,6 +134,7 @@ class ProductController extends Controller
             'images' => ['nullable', 'array', 'max:10'],
             'images.*' => ['file', 'image', 'max:4096', 'mimes:jpeg,png,jpg,webp,gif'],
             'status' => ['nullable', 'string', Rule::in(['draft', 'published'])],
+            'condition' => ['nullable', 'string', Rule::in(['new', 'like_new', 'good', 'used'])],
             'sale_price' => ['nullable', 'numeric', 'min:0', 'lt:price'],
             'sale_starts_at' => ['nullable', 'date'],
             'sale_ends_at' => ['nullable', 'date', 'after_or_equal:sale_starts_at'],
@@ -162,6 +172,7 @@ class ProductController extends Controller
             'image' => $mainPath,
             'images' => $extra,
             'status' => $data['status'] ?? 'draft',
+            'condition' => $data['condition'] ?? 'new',
         ]);
 
         $product->load(['category:id,name,slug', 'seller:id,name']);
@@ -191,6 +202,7 @@ class ProductController extends Controller
             'images' => ['nullable', 'array', 'max:10'],
             'images.*' => ['file', 'image', 'max:4096', 'mimes:jpeg,png,jpg,webp,gif'],
             'status' => ['sometimes', 'string', Rule::in(['draft', 'published', 'sold', 'inactive'])],
+            'condition' => ['sometimes', 'nullable', 'string', Rule::in(['new', 'like_new', 'good', 'used'])],
             'sale_price' => ['nullable', 'numeric', 'min:0'],
             'sale_starts_at' => ['nullable', 'date'],
             'sale_ends_at' => ['nullable', 'date', 'after_or_equal:sale_starts_at'],
@@ -226,6 +238,7 @@ class ProductController extends Controller
             'quantity' => $data['quantity'] ?? $product->quantity,
             'category_id' => $data['category_id'] ?? $product->category_id,
             'status' => $data['status'] ?? $product->status,
+            'condition' => $data['condition'] ?? $product->condition ?? 'new',
             'sale_price' => array_key_exists('sale_price', $data) ? $data['sale_price'] : $product->sale_price,
             'sale_starts_at' => array_key_exists('sale_starts_at', $data) ? $data['sale_starts_at'] : $product->sale_starts_at,
             'sale_ends_at' => array_key_exists('sale_ends_at', $data) ? $data['sale_ends_at'] : $product->sale_ends_at,
@@ -275,6 +288,7 @@ class ProductController extends Controller
             'price' => $p->price,
             'image' => PublicStorage::url($p->image),
             'status' => $p->status,
+            'condition' => $p->condition ?? 'new',
             'quantity' => $p->quantity,
             'views' => $p->views,
             'rating' => $p->rating,
@@ -331,6 +345,7 @@ class ProductController extends Controller
             'sale_price' => $product->sale_price,
             'sale_ends_at' => $product->sale_ends_at?->toIso8601String(),
             'quantity' => $product->quantity,
+            'condition' => $product->condition ?? 'new',
             'category' => $product->category ? $product->category->name : null,
             'image' => $imageUrl,
             'rating' => $product->rating,
@@ -364,6 +379,7 @@ class ProductController extends Controller
             'image' => PublicStorage::url($product->image),
             'images' => collect($product->images ?? [])->map(fn (string $p) => PublicStorage::url($p))->filter()->values()->all(),
             'status' => $product->status,
+            'condition' => $product->condition ?? 'new',
             'views' => $product->views,
             'rating' => $product->rating,
             'total_reviews' => $product->total_reviews,
@@ -414,6 +430,7 @@ class ProductController extends Controller
             'image' => PublicStorage::url($product->image),
             'images' => collect($product->images ?? [])->map(fn (string $p) => PublicStorage::url($p))->filter()->values()->all(),
             'status' => $product->status,
+            'condition' => $product->condition ?? 'new',
             'category' => $product->category ? [
                 'id' => $product->category->id,
                 'name' => $product->category->name,

@@ -26,6 +26,7 @@ use Illuminate\Support\Str;
     'image',
     'images',
     'status',
+    'condition',
 ])]
 class Product extends Model
 {
