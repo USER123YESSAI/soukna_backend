@@ -414,6 +414,8 @@ class OrderController extends Controller
             'shipping_address' => $order->shipping_address,
             'shipping_city' => $order->shipping_city,
             'shipping_postal_code' => $order->shipping_postal_code,
+            'shipping_phone' => $order->shipping_phone,
+            'notes' => $order->notes,
             'items' => $order->items->map(fn (OrderItem $i) => [
                 'id' => $i->id,
                 'product' => $i->product ? [
