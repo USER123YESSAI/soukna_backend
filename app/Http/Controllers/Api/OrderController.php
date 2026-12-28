@@ -205,14 +205,14 @@ class OrderController extends Controller
         $query = Order::query()
             ->whereHas('items', fn ($q) => $q->where('seller_id', $sellerId))
             ->with([
-                'buyer:id,name,phone',
-                'items' => fn ($q) => $q->where('seller_id', $sellerId)->with('product:id,title'),
+                'buyer:id,name,phone,email,city',
+                'items' => fn ($q) => $q->where('seller_id', $sellerId)->with('product:id,title,image'),
             ])
             ->orderByDesc('id');
 
         if ($request->filled('status')) {
             $request->validate([
-                'status' => ['string', Rule::in(['pending', 'confirmed', 'shipped', 'delivered'])],
+                'status' => ['string', Rule::in(['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'])],
             ]);
             $query->where('status', $request->string('status'));
         }
@@ -231,13 +231,26 @@ class OrderController extends Controller
                     'id' => $order->buyer->id,
                     'name' => $order->buyer->name,
                     'phone' => $order->buyer->phone,
+                    'email' => $order->buyer->email,
+                    'city' => $order->buyer->city,
                 ] : null,
                 'items' => $items->map(fn (OrderItem $i) => [
-                    'product' => $i->product ? ['title' => $i->product->title] : null,
+                    'id' => $i->id,
+                    'product' => $i->product ? [
+                        'id' => $i->product->id,
+                        'title' => $i->product->title,
+                        'image' => PublicStorage::url($i->product->image),
+                    ] : null,
                     'quantity' => $i->quantity,
+                    'unit_price' => $i->unit_price,
+                    'subtotal' => $i->subtotal,
                     'status' => $i->status,
-                ]),
+                ])->values()->all(),
                 'total_amount' => number_format($total, 2, '.', ''),
+                'shipping_address' => $order->shipping_address,
+                'shipping_city' => $order->shipping_city,
+                'shipping_phone' => $order->shipping_phone,
+                'notes' => $order->notes,
                 'payment_method' => $order->payment_method,
                 'payment_status' => $order->payment_status,
                 'status' => $order->status,
