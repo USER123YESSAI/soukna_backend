@@ -177,6 +177,11 @@ class OrderController extends Controller
                     'id' => $item->product->id,
                     'title' => $item->product->title,
                     'price' => $item->product->price,
+                    'image' => PublicStorage::url($item->product->image),
+                ] : null,
+                'seller' => $item->seller ? [
+                    'id' => $item->seller->id,
+                    'name' => $item->seller->name,
                 ] : null,
                 'quantity' => $item->quantity,
                 'subtotal' => $item->subtotal,
