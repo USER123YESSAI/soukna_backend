@@ -144,7 +144,7 @@ class OrderController extends Controller
     {
         $this->authorizeOrderAccess($request->user(), $order);
 
-        $order->load(['items.product', 'items.seller:id,name', 'coupon:id,code']);
+        $order->load(['items.product', 'items.seller:id,name', 'coupon:id,code', 'buyer:id,name,phone,email,city']);
 
         return response()->json($this->orderDetailPayload($order));
     }
@@ -416,6 +416,13 @@ class OrderController extends Controller
             'shipping_postal_code' => $order->shipping_postal_code,
             'shipping_phone' => $order->shipping_phone,
             'notes' => $order->notes,
+            'buyer' => $order->relationLoaded('buyer') && $order->buyer ? [
+                'id' => $order->buyer->id,
+                'name' => $order->buyer->name,
+                'phone' => $order->buyer->phone,
+                'email' => $order->buyer->email,
+                'city' => $order->buyer->city,
+            ] : null,
             'items' => $order->items->map(fn (OrderItem $i) => [
                 'id' => $i->id,
                 'product' => $i->product ? [
