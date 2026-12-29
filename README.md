@@ -1,4 +1,4 @@
-# Marketplace API (EPF)
+# Soukna Marketplace API
 
 API REST de marketplace construite avec **Laravel 13**, **PHP 8.3** et **Laravel Sanctum** pour l’authentification par token Bearer. Le projet expose des ressources pour acheteurs, vendeurs et administrateurs (catalogue, panier, commandes, avis, favoris, messagerie, coupons, promotions, modération).
 
@@ -24,7 +24,7 @@ La liste des **52** routes est décrite dans [docs/MARKETPLACE_API_ROUTES.md](do
 ## Installation
 
 ```bash
-cd epf-marketplace
+cd soukna_backend
 composer install
 cp .env.example .env
 php artisan key:generate

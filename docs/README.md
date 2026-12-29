@@ -1,4 +1,4 @@
-# Documentation API — Marketplace EPF
+# Documentation API — Soukna Marketplace
 
 Ce dossier décrit l’API REST du projet Laravel (`routes/api.php`). Les fichiers se complètent :
 

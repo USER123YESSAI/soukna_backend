@@ -1,6 +1,6 @@
 # Backend Tests Guide
 
-This guide explains how to run and maintain tests for the EPF Marketplace Laravel backend.
+This guide explains how to run and maintain tests for the Soukna Marketplace Laravel backend.
 
 ## Test Structure
 
@@ -104,7 +104,7 @@ Tests use a separate test database. Configure in `.env.testing`:
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=epf_marketplace_test
+DB_DATABASE=soukna_marketplace_test
 DB_USERNAME=root
 DB_PASSWORD=
 ```
