@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\Admin\AdminCouponController;
 use App\Http\Controllers\Api\Admin\AdminDashboardController;
 use App\Http\Controllers\Api\Admin\AdminProductController;
 use App\Http\Controllers\Api\Admin\AdminUserController;
+use App\Http\Controllers\Api\AiListingController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
@@ -62,6 +63,8 @@ Route::middleware(['auth:sanctum', 'not_suspended'])->group(function (): void {
         Route::post('products', [ProductController::class, 'store']);
         Route::put('products/{product}', [ProductController::class, 'update']);
         Route::delete('products/{product}', [ProductController::class, 'destroy']);
+        Route::post('ai/generate-listing', [AiListingController::class, 'generate'])
+            ->middleware('throttle:10,1');
     });
 
     Route::delete('reviews/{review}', [ReviewController::class, 'destroy']);
